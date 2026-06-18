@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resumen de Procesos Operativos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #1a1a1a;
+    --surface:   #242424;
+    --surface2:  #2a2a2a;
+    --border:    rgba(255,255,255,0.08);
+    --border2:   rgba(255,255,255,0.13);
+    --text:      #e8e6e2;
+    --text2:     #9a9896;
+    --text3:     #5c5a58;
+    --verde:     #4ade80;
+    --verde-bg:  rgba(74,222,128,0.12);
+    --amarillo:  #fb923c;
+    --amarillo-bg: rgba(251,146,60,0.12);
+    --rojo:      #f87171;
+    --rojo-bg:   rgba(248,113,113,0.12);
+    --sac-color:    #34d399;
+    --cobros-color: #60a5fa;
+    --adv-color:    #a78bfa;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  .page { max-width: 900px; margin: 0 auto; }
+
+  /* HEADER */
+  .header { margin-bottom: 2rem; }
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  .header-sub { font-size: 13px; color: var(--text2); }
+
+  /* KPI STRIP */
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.2rem 1.4rem;
+  }
+  .kpi-num { font-size: 42px; font-weight: 700; letter-spacing: -0.03em; display: block; margin-bottom: 4px; }
+  .kpi-verde    .kpi-num { color: var(--verde); }
+  .kpi-amarillo .kpi-num { color: var(--amarillo); }
+  .kpi-rojo     .kpi-num { color: var(--rojo); }
+  .kpi-label { font-size: 12px; color: var(--text2); }
+
+  /* MID ROW */
+  .mid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.1rem 1.25rem;
+  }
+  .card-label { font-size: 11px; color: var(--text2); margin-bottom: 1rem; }
+
+  /* BARS */
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-dept { font-size: 11px; color: var(--text2); min-width: 110px; }
+  .bar-track { flex: 1; height: 7px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+  .bar-fill  { height: 100%; border-radius: 99px; }
+  .bar-val   { font-size: 11px; color: var(--text3); min-width: 16px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* DONUT */
+  .donut-wrap { display: flex; align-items: center; justify-content: center; gap: 1.5rem; }
+  .legend { display: flex; flex-direction: column; gap: 9px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text2); }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .legend-count { margin-left: auto; padding-left: 14px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+
+  /* FILTERS BAR */
+  .section-title { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text2); margin-bottom: 0.75rem; }
+  .filters-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .filter-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .group-label { font-size: 10px; color: var(--text3); font-weight: 500; margin-right: 2px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .divider { width: 1px; height: 18px; background: var(--border2); }
+
+  .fbtn {
+    font-size: 11px; font-weight: 500;
+    padding: 5px 13px; border-radius: 99px;
+    border: 1px solid var(--border2);
+    background: transparent; color: var(--text2);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .fbtn:hover { border-color: rgba(255,255,255,0.25); color: var(--text); }
+  .fbtn.on-all     { background: rgba(255,255,255,0.1); color: var(--text); border-color: rgba(255,255,255,0.25); }
+  .fbtn.on-verde   { background: var(--verde-bg);    color: var(--verde);    border-color: rgba(74,222,128,0.4); }
+  .fbtn.on-amarillo{ background: var(--amarillo-bg); color: var(--amarillo); border-color: rgba(251,146,60,0.4); }
+  .fbtn.on-rojo    { background: var(--rojo-bg);     color: var(--rojo);     border-color: rgba(248,113,113,0.4); }
+  .fbtn.on-sac    { background: rgba(52,211,153,0.12); color: var(--sac-color);  border-color: rgba(52,211,153,0.35); }
+  .fbtn.on-cobros { background: rgba(96,165,250,0.12); color: var(--cobros-color); border-color: rgba(96,165,250,0.35); }
+  .fbtn.on-adv    { background: rgba(167,139,250,0.12); color: var(--adv-color);  border-color: rgba(167,139,250,0.35); }
+
+  /* TABLE */
+  .table-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+  }
+  .table-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--border);
+  }
+  .table-top-label { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text2); }
+  .count-pill { font-size: 11px; background: var(--surface2); color: var(--text2); padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); }
+
+  .prow {
+    display: grid; grid-template-columns: 28px 100px 1fr 120px;
+    align-items: center; gap: 12px;
+    padding: 10px 1.25rem;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  .prow:last-child { border-bottom: none; }
+  .prow:hover { background: var(--surface2); }
+  .prow-num { font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums; }
+  .dept-chip {
+    font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: 5px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .chip-sac    { background: rgba(52,211,153,0.12); color: var(--sac-color); }
+  .chip-cobros { background: rgba(96,165,250,0.12); color: var(--cobros-color); }
+  .chip-adv    { background: rgba(167,139,250,0.12); color: var(--adv-color); }
+  .prow-name { font-size: 13px; color: var(--text); line-height: 1.4; }
+  .badge {
+    font-size: 10px; font-weight: 600; padding: 3px 10px; border-radius: 99px;
+    white-space: nowrap; text-align: center;
+  }
+  .badge-verde    { background: var(--verde-bg);    color: var(--verde); }
+  .badge-amarillo { background: var(--amarillo-bg); color: var(--amarillo); }
+  .badge-rojo     { background: var(--rojo-bg);     color: var(--rojo); }
+  .empty { padding: 2rem; text-align: center; color: var(--text3); font-size: 13px; }
+
+  .footer { margin-top: 1.5rem; text-align: center; font-size: 11px; color: var(--text3); }
+
+  @media (max-width: 620px) {
+    .mid-row { grid-template-columns: 1fr; }
+    .prow { grid-template-columns: 24px 1fr 90px; }
+    .prow .dept-chip { display: none; }
+    h1 { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>BenchMark Operativo SV</h1>
+    <p class="header-sub">Estado de implementación — 27 procesos en total</p>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi kpi-verde">
+      <span class="kpi-num" id="n-verde">0</span>
+      <div class="kpi-label">Implementados</div>
+    </div>
+    <div class="kpi kpi-amarillo">
+      <span class="kpi-num" id="n-amarillo">0</span>
+      <div class="kpi-label">En revisión</div>
+    </div>
+    <div class="kpi kpi-rojo">
+      <span class="kpi-num" id="n-rojo">0</span>
+      <div class="kpi-label">No implementados</div>
+    </div>
+  </div>
+
+  <div class="mid-row">
+    <div class="card">
+      <div class="card-label">Procesos por área</div>
+      <div id="dept-bars"></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Distribución de estados</div>
+      <div class="donut-wrap">
+        <svg id="donut" width="100" height="100" viewBox="0 0 100 100" role="img" aria-label="Distribución de estados"></svg>
+        <div class="legend" id="donut-legend"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Detalle de procesos</div>
+  <div class="filters-wrap">
+    <div class="filter-group">
+      <span class="group-label">Estado</span>
+      <div id="status-filters" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="filter-group">
+      <span class="group-label">Área</span>
+      <div id="dept-filters" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-top">
+      <span class="table-top-label">Procesos</span>
+      <span class="count-pill" id="count-pill">27 resultados</span>
+    </div>
+    <div id="process-list"></div>
+  </div>
+
+  <p class="footer">SAC · COBROS · Administración de ventas</p>
+</div>
+
+<script>
+const ALL = [
+  {id:1,  dept:"Adm. ventas",    name:"Ingreso de OC al sistema SAP",                                    status:"verde"},
+  {id:2,  dept:"Adm. ventas",    name:"Cálculo de planillas y premios de GS, GD, Supervisor de cobros y encargada de tienda", status:"verde"},
+  {id:3,  dept:"Adm. ventas",    name:"Cálculo de planillas y premios de áreas de apoyo (SAC y CC)",    status:"verde"},
+  {id:4, dept:"Adm. ventas",    name:"Realización de metas de campo",                                   status:"verde"},
+  {id:5, dept:"Adm. ventas",    name:"Cálculo de honorarios de asesoras de ventas",                    status:"verde"},
+  {id:6, dept:"Adm. ventas",    name:"Envío de reportería a campo",                                     status:"verde"},
+  {id:4, dept:"Adm. ventas",    name:"Gestión de asesoras de venta",                                    status:"verde"},
+  {id:8, dept:"Adm. ventas",    name:"Manejo y análisis de información histórica y financiera",         status:"verde"},
+  {id:9, dept:"Adm. ventas",    name:"Control de liquidaciones, reembolsos y anticipos",               status:"rojo"},
+  {id:10, dept:"SAC",            name:"Revisión de planilla de asesoras por campaña",                    status:"rojo"},
+  {id:11, dept:"SAC",            name:"Envío de reporte de retención de segundos pedidos",               status:"rojo"},
+  {id:12, dept:"SAC",            name:"Llamadas de retención (1eros y 2dos pedidos)",                    status:"rojo"},
+  {id:13, dept:"SAC",            name:"Control de altas y bajas de asesoras",                            status:"rojo"},
+  {id:14, dept:"SAC",            name:"Monitoreo de asesoras por sector",                                status:"rojo"},
+  {id:15,  dept:"SAC",            name:"Monitoreo de contratos",                                          status:"verde"},
+  {id:16,  dept:"Créditos",       name:"Retenidos",                                                       status:"verde"},
+  {id:17, dept:"Créditos",       name:"Seguimiento a cuentas de Recovery",                               status:"amarillo"},
+  {id:18,  dept:"Créditos",       name:"Tiempo del retenido",                                             status:"verde"},
+  {id:19,  dept:"Créditos",       name:"Entrega de desmantelados",                                        status:"verde"},
+  {id:20,  dept:"Créditos",       name:"Ajustes facturados por tienda",                                   status:"verde"},
+  {id:21,  dept:"Créditos",       name:"Revisión de facturación",                                         status:"verde"},  
+  {id:22, dept:"Créditos",       name:"Gestión de contratos",                                            status:"rojo"},
+  {id:23, dept:"Créditos",       name:"Cobro al día",                                                    status:"rojo"},
+  {id:24, dept:"Créditos",       name:"Cobro a 30 días",                                                status:"rojo"},
+  {id:25, dept:"Créditos",       name:"Mora 60",                                                         status:"rojo"},
+  {id:26, dept:"Créditos",       name:"Mora 90",                                                         status:"rojo"},
+  {id:27, dept:"Créditos",       name:"Reportería y resultados de cobranza a GS y asesoras",             status:"rojo"},
+  ];
+
+const SL = {verde:"Implementado", amarillo:"En revisión", rojo:"No implementado"};
+const chipCls = {"SAC":"chip-sac","COBROS":"chip-cobros","Adm. ventas":"chip-adv"};
+const deptColors = {"SAC":"#34d399","COBROS":"#60a5fa","Adm. ventas":"#a78bfa"};
+const donutDef = [
+  {key:"verde",    color:"#4ade80", label:"Implementado"},
+  {key:"amarillo", color:"#fb923c", label:"En revisión"},
+  {key:"rojo",     color:"#f87171", label:"No implementado"},
+];
+
+// counts
+const cnt = {verde:0,amarillo:0,rojo:0};
+ALL.forEach(d=>cnt[d.status]++);
+document.getElementById('n-verde').textContent    = cnt.verde;
+document.getElementById('n-amarillo').textContent = cnt.amarillo;
+document.getElementById('n-rojo').textContent     = cnt.rojo;
+
+// dept bars
+const depts={};
+ALL.forEach(d=>{ if(!depts[d.dept]) depts[d.dept]=0; depts[d.dept]++; });
+const maxD = Math.max(...Object.values(depts));
+document.getElementById('dept-bars').innerHTML = Object.entries(depts).map(([dept,count])=>`
+  <div class="bar-row">
+    <span class="bar-dept">${dept}</span>
+    <div class="bar-track"><div class="bar-fill" style="width:${Math.round(count/maxD*100)}%;background:${deptColors[dept]||'#666'};"></div></div>
+    <span class="bar-val">${count}</span>
+  </div>`).join('');
+
+// donut
+const cx=50,cy=50,r=34,sw=12;
+const svgEl=document.getElementById('donut');
+let sa=-Math.PI/2;
+donutDef.forEach(item=>{
+  if(!cnt[item.key]) return;
+  const ang=cnt[item.key]/ALL.length*2*Math.PI, ea=sa+ang;
+  const x1=cx+r*Math.cos(sa),y1=cy+r*Math.sin(sa);
+  const x2=cx+r*Math.cos(ea),y2=cy+r*Math.sin(ea);
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d',`M${cx},${cy}L${x1},${y1}A${r},${r},0,${ang>Math.PI?1:0},1,${x2},${y2}Z`);
+  p.setAttribute('fill',item.color); svgEl.appendChild(p); sa=ea;
+});
+const ic=document.createElementNS('http://www.w3.org/2000/svg','circle');
+ic.setAttribute('cx',cx);ic.setAttribute('cy',cy);ic.setAttribute('r',r-sw);ic.setAttribute('fill','#242424');
+svgEl.appendChild(ic);
+const tl=document.createElementNS('http://www.w3.org/2000/svg','text');
+tl.setAttribute('x',cx);tl.setAttribute('y',cy+1);
+tl.setAttribute('text-anchor','middle');tl.setAttribute('dominant-baseline','middle');
+tl.setAttribute('font-size','15');tl.setAttribute('font-weight','700');tl.setAttribute('fill','#e8e6e2');
+tl.textContent=ALL.length; svgEl.appendChild(tl);
+document.getElementById('donut-legend').innerHTML=donutDef.map(i=>`
+  <div class="legend-item">
+    <span class="legend-swatch" style="background:${i.color};"></span>
+    <span>${i.label}</span>
+    <span class="legend-count">${cnt[i.key]}</span>
+  </div>`).join('');
+
+// filters
+let aS='all', aD='all';
+const sBtns=[
+  {key:'all',label:'Todos',cls:'on-all'},
+  {key:'verde',label:'Implementado',cls:'on-verde'},
+  {key:'amarillo',label:'En revisión',cls:'on-amarillo'},
+  {key:'rojo',label:'No implementado',cls:'on-rojo'},
+];
+const dBtns=[
+  {key:'all',label:'Todas',cls:'on-all'},
+  {key:'SAC',label:'SAC',cls:'on-sac'},
+  {key:'COBROS',label:'COBROS',cls:'on-cobros'},
+  {key:'Adm. ventas',label:'Adm. ventas',cls:'on-adv'},
+];
+
+function buildF(id, btns, getA, set) {
+  document.getElementById(id).innerHTML=btns.map(b=>`
+    <button class="fbtn${getA()===b.key?' '+b.cls:''}" data-key="${b.key}">${b.label}</button>`).join('');
+  document.getElementById(id).querySelectorAll('.fbtn').forEach(btn=>btn.addEventListener('click',()=>{
+    set(btn.dataset.key); buildF(id,btns,getA,set); render();
+  }));
+}
+buildF('status-filters',sBtns,()=>aS,v=>aS=v);
+buildF('dept-filters',  dBtns,()=>aD,v=>aD=v);
+
+function render() {
+  let f=ALL;
+  if(aS!=='all') f=f.filter(d=>d.status===aS);
+  if(aD!=='all') f=f.filter(d=>d.dept===aD);
+  document.getElementById('count-pill').textContent=f.length+' resultado'+(f.length!==1?'s':'');
+  document.getElementById('process-list').innerHTML=f.length?f.map(d=>`
+    <div class="prow">
+      <span class="prow-num">#${d.id}</span>
+      <span class="dept-chip ${chipCls[d.dept]||''}">${d.dept}</span>
+      <span class="prow-name">${d.name}</span>
+      <span class="badge badge-${d.status}">${SL[d.status]}</span>
+    </div>`).join(''):'<div class="empty">Sin resultados para este filtro</div>';
+}
+render();
+</script>
+</body>
+</html>
